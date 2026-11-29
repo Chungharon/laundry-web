@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "skills": {
+    "founder-board": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-board/SKILL.md",
+      "computedHash": "b0aa6ac77be7fec7c4c09ec2c7ed31bbc8010948fe2767044e94635196e45895"
+    },
+    "founder-brand": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-brand/SKILL.md",
+      "computedHash": "9917cf384bfa110cff4ff6182e3578122875d91a7f32e660f304c2fbb789d181"
+    },
+    "founder-cfo": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-cfo/SKILL.md",
+      "computedHash": "08f6d7982d23bfaad8b8819b60e803c8a381e8e21d873ac6ed2932f67c73650e"
+    },
+    "founder-competitors": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-competitors/SKILL.md",
+      "computedHash": "4778594e4783e6c518a6a72e0577d246625e1fc721bd9496fa6509e355fb1472"
+    },
+    "founder-consumer": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-consumer/SKILL.md",
+      "computedHash": "937e528ef60d676ffc4815a0d2a16f61d7466f12e4eb22bb141089d139259210"
+    },
+    "founder-launch": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-launch/SKILL.md",
+      "computedHash": "76849d7ac02fe52456e9a83e6d10daece5163d0604cc88944d26cf4c7b9e7d79"
+    },
+    "founder-marketing": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-marketing/SKILL.md",
+      "computedHash": "e5a67a31b0534f135e157a932cdad071deb47a4339a60c64f160bd4757edb272"
+    },
+    "founder-offer": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-offer/SKILL.md",
+      "computedHash": "59dcc8f73436cadaa05d40f2910e77b963d313fca63e298f264b2cc441718301"
+    },
+    "founder-ops": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-ops/SKILL.md",
+      "computedHash": "846faf5027911d56cc9f2d778707fdc02dde99da3db1709a6aa45b9d3c32772b"
+    },
+    "founder-plan": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-plan/SKILL.md",
+      "computedHash": "7fb705d5ff7b2382c524765bc6817f3bb5e8521c1c68007b0f4546b387adbd33"
+    },
+    "founder-pricing": {
+      "source": "Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "sourceType": "github",
+      "skillPath": "skills/founder-pricing/SKILL.md",
+      "computedHash": "d35ea39a7dcb727d52a77f8a85ddf4596630088ae2cf9ae5e47fcf5759f0d0d5"
+    },
+    "napkin": {
+      "source": "blader/napkin",
+      "commit": "27fa60a895de4383b26a539136bc983155cb979c",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "97ce1d784e8e0484d998c25515326c6f3d60a5483a61272cc77a262a59567d80"
+    },
+    "ponytail": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
+    },
+    "ponytail-audit": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c"
+    },
+    "ponytail-debt": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-debt/SKILL.md",
+      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd"
+    },
+    "ponytail-gain": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-gain/SKILL.md",
+      "computedHash": "8dc7d5a5314e0720ff2e2b740486314b4607765181ede820f6b7e86a3d5fd814"
+    },
+    "ponytail-help": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-help/SKILL.md",
+      "computedHash": "decfe28950443ddc04cf06badab1ebe325d149bc7dccdd3ce43ff8be27d92103"
+    },
+    "ponytail-review": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458"
+    }
+  }
+}
