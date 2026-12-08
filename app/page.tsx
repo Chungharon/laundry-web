@@ -32,7 +32,7 @@ const fill = (cols: number) => cols - (services.length % cols) || cols
 const ctaSpan = [
   ({ 1: 'col-span-1', 2: 'col-span-2' } as Record<number, string>)[fill(2)],
   ({ 1: 'sm:col-span-1', 2: 'sm:col-span-2', 3: 'sm:col-span-3' } as Record<number, string>)[fill(3)],
-  ({ 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' } as Record<number, string>)[fill(4)],
+  ({ 1: 'lap:col-span-1', 2: 'lap:col-span-2', 3: 'lap:col-span-3', 4: 'lap:col-span-4' } as Record<number, string>)[fill(4)],
 ].join(' ')
 
 export default function Home() {
@@ -194,8 +194,8 @@ export default function Home() {
           </p>
         </div>
 
-        {/* 2 columns on phones, 3 on tablets, 4 on desktop */}
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
+        {/* 2 columns on phones, 3 on tablets, 4 from 900px (most laptops, even when scaled) */}
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lap:grid-cols-4">
           {services.map((s, i) => {
             const Icon = icons[s.icon]
             return (
@@ -216,10 +216,10 @@ export default function Home() {
                         className="absolute inset-0 m-auto size-[38%] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:-rotate-6"
                       />
                     </div>
-                    <div className="grid grid-cols-1 gap-y-1 pt-2.5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-3 sm:pt-3">
+                    <div className="grid gap-y-1 pt-2.5 sm:pt-3">
                       <h3 className="text-base leading-tight font-semibold tracking-tight group-hover:text-cobalt sm:text-lg lg:text-xl">{s.name}</h3>
                       <span className="font-mono text-xs sm:text-[13px]">{priceLabel(s)}</span>
-                      <p className="line-clamp-2 text-[13px] leading-snug text-ink/70 sm:col-span-2 sm:line-clamp-none sm:max-w-[42ch] sm:text-[15px] sm:leading-relaxed">
+                      <p className="line-clamp-2 text-[13px] leading-snug text-ink/70 sm:line-clamp-none sm:max-w-[42ch] sm:text-[15px] sm:leading-relaxed">
                         {s.blurb}
                       </p>
                     </div>
