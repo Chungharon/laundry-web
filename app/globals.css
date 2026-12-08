@@ -15,6 +15,9 @@
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
 
   --text-poster: clamp(5.2rem, 19vw, 19rem);
+
+  /* 900px: where the services grid goes to 4 columns (laptops, even when scaled) */
+  --breakpoint-lap: 56.25rem;
   --ease-out-expo: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
