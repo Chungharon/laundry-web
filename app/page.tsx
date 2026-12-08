@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowDown, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
+import { ArrowDown, ArrowRight, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
 import ClothScene from '@/components/hero/ClothScene'
 import Faq from '@/components/sections/Faq'
 import HowItWorks from '@/components/sections/HowItWorks'
@@ -25,6 +25,15 @@ const icons: Record<Service['icon'], React.ComponentType<{ className?: string; s
   footprints: Footprints,
   blinds: Blinds,
 }
+
+// How many columns the booking card spans at each grid size, so it closes the
+// last row of services (or takes a full row when the services fill it).
+const fill = (cols: number) => cols - (services.length % cols) || cols
+const ctaSpan = [
+  ({ 1: 'col-span-1', 2: 'col-span-2' } as Record<number, string>)[fill(2)],
+  ({ 1: 'sm:col-span-1', 2: 'sm:col-span-2', 3: 'sm:col-span-3' } as Record<number, string>)[fill(3)],
+  ({ 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' } as Record<number, string>)[fill(4)],
+].join(' ')
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null)
@@ -185,37 +194,63 @@ export default function Home() {
           </p>
         </div>
 
-        <ul className="grid grid-cols-3 gap-x-5 gap-y-9 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {/* 2 columns on phones, 3 on tablets, 4 on desktop */}
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
           {services.map((s, i) => {
             const Icon = icons[s.icon]
             return (
               <li key={s.slug} data-fx="rise" className="group">
                 <Link href={`/services/${s.slug}`} data-cursor="View" className="block">
-                <article>
-                  <div className="relative aspect-[5/4] overflow-hidden bg-cobalt text-paper transition-colors duration-500 group-hover:bg-ink">
-                    {/* woven fabric texture */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 opacity-25 [background-image:repeating-linear-gradient(0deg,rgb(255_255_255/0.18)_0_1px,transparent_1px_6px),repeating-linear-gradient(90deg,rgb(255_255_255/0.12)_0_1px,transparent_1px_6px)]"
-                    />
-                    <span className="label-mono absolute top-3 left-3">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="label-mono absolute top-3 right-3 bg-paper px-2 py-1 text-ink">{s.turnaround}</span>
-                    <Icon
-                      aria-hidden="true"
-                      strokeWidth={1.25}
-                      className="absolute inset-0 m-auto size-[38%] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:-rotate-6"
-                    />
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 pt-3">
-                    <h3 className="text-xl font-semibold tracking-tight group-hover:text-cobalt">{s.name}</h3>
-                    <span className="font-mono text-[13px]">{priceLabel(s)}</span>
-                    <p className="col-span-2 max-w-[42ch] text-[15px] leading-relaxed text-ink/70">{s.blurb}</p>
-                  </div>
-                </article>
+                  <article>
+                    <div className="relative aspect-[5/4] overflow-hidden bg-cobalt text-paper transition-colors duration-500 group-hover:bg-ink max-sm:aspect-square">
+                      {/* woven fabric texture */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 opacity-25 [background-image:repeating-linear-gradient(0deg,rgb(255_255_255/0.18)_0_1px,transparent_1px_6px),repeating-linear-gradient(90deg,rgb(255_255_255/0.12)_0_1px,transparent_1px_6px)]"
+                      />
+                      <span className="label-mono absolute top-2.5 left-2.5 sm:top-3 sm:left-3">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="label-mono absolute top-2 right-2 bg-paper px-1.5 py-0.5 text-ink sm:top-3 sm:right-3 sm:px-2 sm:py-1">{s.turnaround}</span>
+                      <Icon
+                        aria-hidden="true"
+                        strokeWidth={1.25}
+                        className="absolute inset-0 m-auto size-[38%] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:-rotate-6"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-y-1 pt-2.5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-3 sm:pt-3">
+                      <h3 className="text-base leading-tight font-semibold tracking-tight group-hover:text-cobalt sm:text-lg lg:text-xl">{s.name}</h3>
+                      <span className="font-mono text-xs sm:text-[13px]">{priceLabel(s)}</span>
+                      <p className="line-clamp-2 text-[13px] leading-snug text-ink/70 sm:col-span-2 sm:line-clamp-none sm:max-w-[42ch] sm:text-[15px] sm:leading-relaxed">
+                        {s.blurb}
+                      </p>
+                    </div>
+                  </article>
                 </Link>
               </li>
             )
           })}
+
+          {/* Booking card: fills the empty space at the end of the last row (or a full row) */}
+          <li data-fx="rise" className={ctaSpan}>
+            <Link
+              href={`/services/${services[0].slug}`}
+              data-cursor="Book"
+              className="group flex h-full min-h-[200px] flex-col justify-between gap-6 bg-ink p-5 text-paper transition-colors duration-500 hover:bg-cobalt sm:p-6"
+            >
+              <span className="label-mono text-paper/60 group-hover:text-paper/80">Not sure where to start?</span>
+              <span>
+                <span className="block text-[clamp(1.9rem,3.4vw,3.2rem)] leading-[0.95] font-extrabold tracking-[-0.04em] lowercase">
+                  one bag, we sort the rest
+                </span>
+                <span className="mt-3 block max-w-[46ch] text-[15px] leading-relaxed text-paper/75">
+                  Most people start with {services[0].name.toLowerCase()} from {priceLabel(services[0])}. Book in two minutes and pay a{' '}
+                  {Math.round(site.pricing.deposit.percent * 100)}% deposit.
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-2 self-start bg-paper px-4 py-3 font-mono text-xs text-ink uppercase">
+                {site.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
         </ul>
       </section>
 
