@@ -1,0 +1,224 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowDown, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
+import ClothScene from '@/components/hero/ClothScene'
+import { lockScroll } from '@/components/motion/SmoothScroll'
+import { useScrollFx } from '@/components/motion/useScrollFx'
+import { Button } from '@/components/ui/button'
+import { site } from '@/data/site'
+import { priceLabel, services, type Service } from '@/data/services'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const icons: Record<Service['icon'], React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
+  washer: WashingMachine,
+  sparkles: Sparkles,
+  layers: Layers,
+  bed: BedDouble,
+  footprints: Footprints,
+  blinds: Blinds,
+}
+
+export default function Home() {
+  const root = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+
+  useScrollFx(root)
+
+  // Intro: count 000 → 100, lift the loader, reveal the poster
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ctx = gsap.context(() => {
+      if (reduce) {
+        gsap.set('[data-loader]', { autoAlpha: 0 })
+        gsap.set('[data-line]', { y: 0, yPercent: 0 })
+        gsap.set('[data-reveal]', { autoAlpha: 1, y: 0 })
+        return
+      }
+      const counter = { v: 0 }
+      const out = root.current?.querySelector<HTMLElement>('[data-count]')
+      lockScroll(true)
+      gsap
+        .timeline()
+        .to(counter, {
+          v: 100,
+          duration: 1.5,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            if (out) out.textContent = String(Math.round(counter.v)).padStart(3, '0')
+          },
+        })
+        .to('[data-loader]', { yPercent: -100, duration: 0.9, ease: 'power4.inOut', onComplete: () => lockScroll(false) }, '+=0.15')
+        .fromTo('[data-cloth]', { scale: 1.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.6, ease: 'power3.out' }, '<0.1')
+        .fromTo('[data-line]', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.12, ease: 'power4.out' }, '<0.3')
+        .to('[data-reveal]', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' }, '<0.2')
+
+      // Scrolling away: the title lifts and fades, the cloth sinks
+      gsap.to(title.current, {
+        yPercent: -30,
+        autoAlpha: 0.2,
+        ease: 'none',
+        scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true },
+      })
+      gsap.to('[data-cloth]', {
+        yPercent: 15,
+        ease: 'none',
+        scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true },
+      })
+    }, root)
+    return () => {
+      lockScroll(false)
+      ctx.revert()
+    }
+  }, [])
+
+  // The headline leans toward the pointer
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!fine || reduce || !title.current) return
+    const tx = gsap.quickTo(title.current, 'x', { duration: 1, ease: 'power3.out' })
+    const ty = gsap.quickTo(title.current, 'y', { duration: 1, ease: 'power3.out' })
+    const rot = gsap.quickTo(title.current, 'rotation', { duration: 1, ease: 'power3.out' })
+    const onMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5
+      const ny = e.clientY / window.innerHeight - 0.5
+      tx(nx * 50)
+      ty(ny * 30)
+      rot(nx * 2.5)
+    }
+    window.addEventListener('pointermove', onMove)
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
+
+  return (
+    <div ref={root}>
+      {/* Loader */}
+      <div
+        data-loader
+        aria-hidden="true"
+        className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] place-items-center bg-ink p-6 text-paper"
+      >
+        <span className="label-mono">{site.brand}</span>
+        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-electric tabular-nums">
+          000
+        </span>
+        <span className="label-mono">{site.city}</span>
+      </div>
+
+      {/* Hero — the poster */}
+      <section
+        data-hero
+        aria-label={`${site.brand} — ${site.tagline}`}
+        className="relative isolate grid min-h-svh grid-rows-[auto_auto_1fr_auto] overflow-hidden bg-cobalt px-[clamp(16px,4vw,56px)] pt-5 pb-6 text-paper"
+      >
+        <div data-cloth className="absolute inset-0 -z-10">
+          <ClothScene className="h-full w-full" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(20_42_110/0.55),transparent_35%,transparent_65%,rgb(20_42_110/0.7))]"
+        />
+
+        <header data-reveal className="flex items-center justify-between gap-4 border-b border-paper/35 pb-3.5 opacity-0">
+          <Link href="/" className="font-display text-[28px] uppercase leading-none max-sm:text-[22px]">
+            {site.brand}
+          </Link>
+          <nav aria-label="Main" className="flex gap-7 font-mono text-[13px] uppercase max-md:hidden">
+            <a href="#services" className="hover:text-sky">Services</a>
+            <a href="#how" className="hover:text-sky">How it works</a>
+            <a href="#pricing" className="hover:text-sky">Pricing</a>
+          </nav>
+          <Button asChild variant="outline" size="sm" data-magnetic>
+            <Link href="/book">{site.cta}</Link>
+          </Button>
+        </header>
+
+        <div className="grid grid-cols-2 gap-y-5 pt-6 font-mono text-[clamp(13px,1.3vw,18px)] uppercase leading-tight">
+          <p data-reveal className="opacity-0">{site.brand}<br />{site.city}</p>
+          <p data-reveal className="text-right opacity-0">{site.hours}</p>
+          <p data-reveal className="opacity-0">{site.turnaround}</p>
+          <p data-reveal className="text-right opacity-0">{site.priceFrom}</p>
+        </div>
+
+        <h1
+          ref={title}
+          className="my-6 flex flex-col items-center self-center font-sans text-[length:var(--text-poster)] font-extrabold lowercase leading-[0.8] tracking-[-0.065em]"
+        >
+          {site.title.map((w) => (
+            <span key={w} className="block overflow-hidden px-[0.06em] pb-[0.08em]">
+              <span data-line className="block" style={{ transform: 'translateY(110%)' }}>{w}</span>
+            </span>
+          ))}
+        </h1>
+
+        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 font-mono text-[13px] uppercase max-sm:grid-cols-1">
+          <p data-reveal className="max-w-[26ch] opacity-0">{site.tagline}. M-Pesa or card.</p>
+          <Button asChild variant="paper" size="lg" data-reveal data-magnetic className="justify-self-center opacity-0 max-sm:justify-self-stretch">
+            <a href="#services">
+              {site.cta} <ArrowDown aria-hidden="true" />
+            </a>
+          </Button>
+          <p data-reveal className="justify-self-end text-right opacity-0 max-sm:justify-self-start max-sm:text-left">
+            Scroll for services
+          </p>
+        </div>
+      </section>
+
+      {/* Services */}
+      <section id="services" className="px-[clamp(16px,4vw,56px)] py-[clamp(56px,8vw,120px)]">
+        <div className="mb-7 flex items-end justify-between gap-6 border-b border-ink pb-4 max-sm:flex-col max-sm:items-start">
+          <h2 data-fx="lines" className="font-display text-[clamp(4rem,13vw,12rem)] uppercase leading-[0.82] text-cobalt">
+            The services
+          </h2>
+          <p data-fx="rise" className="label-mono text-right text-[13px] leading-relaxed max-sm:text-left">
+            {String(services.length).padStart(2, '0')} services<br />
+            Pickup & delivery across Nairobi
+          </p>
+        </div>
+
+        <ul className="grid grid-cols-3 gap-x-5 gap-y-9 max-lg:grid-cols-2 max-sm:grid-cols-1">
+          {services.map((s, i) => {
+            const Icon = icons[s.icon]
+            return (
+              <li key={s.slug} data-fx="rise" className="group">
+                <Link href={`/services/${s.slug}`} data-cursor="View" className="block">
+                <article>
+                  <div className="relative aspect-[5/4] overflow-hidden bg-cobalt text-paper transition-colors duration-500 group-hover:bg-ink">
+                    {/* woven fabric texture */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-25 [background-image:repeating-linear-gradient(0deg,rgb(255_255_255/0.18)_0_1px,transparent_1px_6px),repeating-linear-gradient(90deg,rgb(255_255_255/0.12)_0_1px,transparent_1px_6px)]"
+                    />
+                    <span className="label-mono absolute top-3 left-3">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="label-mono absolute top-3 right-3 bg-paper px-2 py-1 text-ink">{s.turnaround}</span>
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={1.25}
+                      className="absolute inset-0 m-auto size-[38%] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:-rotate-6"
+                    />
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 pt-3">
+                    <h3 className="text-xl font-semibold tracking-tight group-hover:text-cobalt">{s.name}</h3>
+                    <span className="font-mono text-[13px]">{priceLabel(s)}</span>
+                    <p className="col-span-2 max-w-[42ch] text-[15px] leading-relaxed text-ink/70">{s.blurb}</p>
+                  </div>
+                </article>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <footer className="flex flex-wrap items-center justify-between gap-4 bg-ink px-[clamp(16px,4vw,56px)] py-8 text-paper">
+        <span className="font-display text-2xl uppercase">{site.brand}</span>
+        <span className="label-mono text-paper/70">{site.city} · {site.hours}</span>
+      </footer>
+    </div>
+  )
+}
