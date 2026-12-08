@@ -22,6 +22,7 @@ export function useScrollFx(root: RefObject<HTMLElement | null>, deps: unknown[]
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const splits: SplitType[] = []
+    let onFocus: ((e: FocusEvent) => void) | null = null
     const ctx = gsap.context(() => {
       el.querySelectorAll<HTMLElement>('[data-fx="lines"]').forEach((node) => {
         const split = new SplitType(node, { types: 'lines', lineClass: 'fx-line' })
@@ -41,18 +42,26 @@ export function useScrollFx(root: RefObject<HTMLElement | null>, deps: unknown[]
         })
       })
 
+      // Opacity only (never visibility: hidden) so links inside stay reachable
+      // with the keyboard before they have scrolled into view.
       const risers = el.querySelectorAll<HTMLElement>('[data-fx="rise"]')
-      gsap.set(risers, { y: 70, autoAlpha: 0 })
+      gsap.set(risers, { y: 70, opacity: 0 })
       ScrollTrigger.batch(risers, {
         start: 'top 90%',
         once: true,
         onEnter: (batch) =>
           gsap.fromTo(
             batch,
-            { y: 70, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', stagger: 0.1, overwrite: true }
+            { y: 70, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.1, ease: 'power3.out', stagger: 0.1, overwrite: true }
           ),
       })
+      // Keyboard focus landing inside a riser shows it straight away
+      onFocus = (e: FocusEvent) => {
+        const r = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-fx="rise"]')
+        if (r && Number(getComputedStyle(r).opacity) < 1) gsap.to(r, { y: 0, opacity: 1, duration: 0.3, overwrite: true })
+      }
+      el.addEventListener('focusin', onFocus)
 
       el.querySelectorAll<HTMLElement>('[data-fx="zoom"]').forEach((node) => {
         const media = node.querySelector('img, video') ?? node
@@ -87,6 +96,7 @@ export function useScrollFx(root: RefObject<HTMLElement | null>, deps: unknown[]
 
     return () => {
       window.removeEventListener('load', refresh)
+      if (onFocus) el.removeEventListener('focusin', onFocus)
       ctx.revert()
       splits.forEach((sp) => sp.revert())
     }
