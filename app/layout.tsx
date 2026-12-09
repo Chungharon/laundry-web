@@ -5,6 +5,7 @@ import Cursor from '@/components/motion/Cursor'
 import BasketPill from '@/components/BasketPill'
 import WhatsAppButton from '@/components/WhatsAppButton'
 import { BasketProvider } from '@/lib/basket'
+import { AuthProvider } from '@/lib/auth'
 import './globals.css'
 
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton' })
@@ -21,10 +22,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${anton.variable} ${grotesk.variable} ${mono.variable}`}>
       <body>
         <SmoothScroll />
-        <BasketProvider>
-          {children}
-          <BasketPill />
-        </BasketProvider>
+        <AuthProvider>
+          <BasketProvider>
+            {children}
+            <BasketPill />
+          </BasketProvider>
+        </AuthProvider>
         <WhatsAppButton />
         <Cursor />
       </body>

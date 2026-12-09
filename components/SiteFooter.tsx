@@ -9,6 +9,7 @@ const nav = [
   { href: '/#pricing', label: 'Pricing' },
   { href: '/#faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
+  { href: '/account', label: 'Account' },
 ]
 
 /** Shared footer: brand, page links, social links and a booking link. */
