@@ -105,12 +105,12 @@ export default function AboutView() {
       {/* Values */}
       <section className="bg-ink px-[clamp(16px,4vw,56px)] py-[clamp(56px,8vw,120px)] text-paper">
         <h2 data-fx="lines" className="mb-10 font-display text-[clamp(3.2rem,7vw,7rem)] leading-[0.85] uppercase">
-          How we <span className="text-electric">work</span>
+          How we <span className="text-ember">work</span>
         </h2>
         <ul className="grid grid-cols-4 gap-5 max-lg:grid-cols-2 max-sm:grid-cols-1">
           {values.map(({ Icon, title, text }) => (
             <li key={title} data-fx="rise" className="border border-paper/25 p-6">
-              <Icon className="size-10 text-electric" strokeWidth={1.25} aria-hidden="true" />
+              <Icon className="size-10 text-ember" strokeWidth={1.25} aria-hidden="true" />
               <h3 className="mt-6 text-2xl leading-tight font-extrabold tracking-[-0.03em] lowercase">{title}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-paper/75">{text}</p>
             </li>
@@ -128,7 +128,7 @@ export default function AboutView() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg" data-magnetic>
+            <Button asChild variant="ember" size="lg" data-magnetic>
               <Link href="/#services">
                 {site.cta} <ArrowRight aria-hidden="true" />
               </Link>

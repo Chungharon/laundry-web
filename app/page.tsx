@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowRight, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
@@ -18,6 +18,22 @@ import { site } from '@/data/site'
 import { priceLabel, services, type Service } from '@/data/services'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Whether the counting intro has played in this browser tab. Module state lives
+// as long as the page's JavaScript: it survives moving around the site, and
+// resets on a refresh or a new visit, which is when the intro should play again.
+let introPlayed = false
+
+/**
+ * Jumps to the section in the address (/#services, /#faq …) when the home page opens.
+ * Next.js skips this when the section's top edge is exactly at the bottom of the
+ * screen, which is where #services sits under the full-height hero.
+ */
+function scrollToHash() {
+  const id = decodeURIComponent(window.location.hash.slice(1))
+  const el = id ? document.getElementById(id) : null
+  el?.scrollIntoView({ behavior: 'instant', block: 'start' })
+}
 
 const icons: Record<Service['icon'], React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   washer: WashingMachine,
@@ -43,33 +59,54 @@ export default function Home() {
 
   useScrollFx(root)
 
-  // Intro: count 000 → 100, lift the loader, reveal the poster
-  useEffect(() => {
+  // Intro: count 000 → 100, lift the loader, reveal the poster.
+  // Only on a fresh page load. Coming back to the home page from inside the site
+  // shows the poster straight away. A layout effect, so that happens before the
+  // first paint, with no flash of the loader.
+  useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
-      if (reduce) {
+      if (reduce || introPlayed) {
         gsap.set('[data-loader]', { autoAlpha: 0 })
         gsap.set('[data-line]', { y: 0, yPercent: 0 })
         gsap.set('[data-reveal]', { autoAlpha: 1, y: 0 })
-        return
+        // After the sections' own effects (pins) have laid out the page
+        requestAnimationFrame(scrollToHash)
+        if (reduce) return
+      } else {
+        const counter = { v: 0 }
+        const out = root.current?.querySelector<HTMLElement>('[data-count]')
+        lockScroll(true)
+        gsap
+          .timeline()
+          .to(counter, {
+            v: 100,
+            duration: 1.5,
+            ease: 'power2.inOut',
+            onUpdate: () => {
+              if (out) out.textContent = String(Math.round(counter.v)).padStart(3, '0')
+            },
+          })
+          .to(
+            '[data-loader]',
+            {
+              yPercent: -100,
+              duration: 0.9,
+              ease: 'power4.inOut',
+              onComplete: () => {
+                // Marked only once the count has finished, so a visit cut short
+                // (or React's dev double-run of effects) still plays it next time
+                introPlayed = true
+                lockScroll(false)
+                scrollToHash()
+              },
+            },
+            '+=0.15'
+          )
+          .fromTo('[data-cloth]', { scale: 1.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.6, ease: 'power3.out' }, '<0.1')
+          .fromTo('[data-line]', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.12, ease: 'power4.out' }, '<0.3')
+          .to('[data-reveal]', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' }, '<0.2')
       }
-      const counter = { v: 0 }
-      const out = root.current?.querySelector<HTMLElement>('[data-count]')
-      lockScroll(true)
-      gsap
-        .timeline()
-        .to(counter, {
-          v: 100,
-          duration: 1.5,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (out) out.textContent = String(Math.round(counter.v)).padStart(3, '0')
-          },
-        })
-        .to('[data-loader]', { yPercent: -100, duration: 0.9, ease: 'power4.inOut', onComplete: () => lockScroll(false) }, '+=0.15')
-        .fromTo('[data-cloth]', { scale: 1.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.6, ease: 'power3.out' }, '<0.1')
-        .fromTo('[data-line]', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.12, ease: 'power4.out' }, '<0.3')
-        .to('[data-reveal]', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' }, '<0.2')
 
       // Scrolling away: the title lifts and fades, the cloth sinks
       gsap.to(title.current, {
@@ -118,7 +155,7 @@ export default function Home() {
         className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] place-items-center bg-ink p-6 text-paper"
       >
         <span className="label-mono">{site.brand}</span>
-        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-electric tabular-nums">
+        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-ember tabular-nums">
           000
         </span>
         <span className="label-mono">{site.city}</span>
@@ -176,7 +213,8 @@ export default function Home() {
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 font-mono text-[13px] uppercase max-sm:grid-cols-1">
           <p data-reveal className="max-w-[26ch] opacity-0">{site.tagline}. M-Pesa or card.</p>
-          <Button asChild variant="paper" size="lg" data-reveal data-magnetic className="justify-self-center opacity-0 max-sm:justify-self-stretch">
+          {/* Ember on cobalt only with an outline between them — the two vibrate where they touch */}
+          <Button asChild variant="ember" size="lg" data-reveal data-magnetic className="justify-self-center border-2 border-paper text-paper opacity-0 max-sm:justify-self-stretch">
             <a href="#services">
               {site.cta} <ArrowDown aria-hidden="true" />
             </a>

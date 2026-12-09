@@ -17,6 +17,14 @@ export const site = {
   contact: {
     whatsapp: '254700000000', // international format, digits only (no +, no spaces)
     whatsappMessage: 'Hi Laundry Hub! I have a question about a pickup.',
+    email: 'hello@example.com', // PLACEHOLDER — shown on the Terms and Privacy pages
+  },
+
+  // Terms & Privacy pages. PLACEHOLDERS — use your registered business name, and
+  // change `updated` whenever you change either page.
+  legal: {
+    operator: 'Laundry Hub', // registered business or company name
+    updated: '9 December 2026',
   },
   social: {
     instagram: 'https://www.instagram.com/', // e.g. https://www.instagram.com/your.handle
