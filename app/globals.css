@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
-/* Laundry Hub — the Showreel poster system with a cobalt accent */
+/* Laundry Hub — the Showreel poster system: cobalt brand colour, ember (orange) for actions.
+   Ember rules: keep it small (about one ember thing per screen), use it on paper or ink,
+   never directly on cobalt (the two vibrate). Small ember text on paper uses ember-deep. */
 @theme {
   --color-ink: #0e0d0b;
   --color-paper: #f1ece1;
@@ -8,6 +10,8 @@
   --color-cobalt-deep: #142a6e;
   --color-electric: #4d7bff; /* cobalt that reads on ink */
   --color-sky: #c9d8ff;
+  --color-ember: #f83d0c; /* 5.2:1 with ink: buttons with ink labels, accents on ink */
+  --color-ember-deep: #c42f07; /* 4.7:1 on paper: small ember text on light backgrounds */
   --color-line: rgb(14 13 11 / 0.18);
 
   --font-display: var(--font-anton), 'Anton', Impact, sans-serif;

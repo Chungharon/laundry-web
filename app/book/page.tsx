@@ -477,7 +477,7 @@ export default function BookPage() {
                     Continue <ArrowRight aria-hidden="true" />
                   </Button>
                 ) : (
-                  <Button size="lg" variant="cobalt" onClick={pay} disabled={paying !== 'idle'} data-magnetic>
+                  <Button size="lg" variant="ember" onClick={pay} disabled={paying !== 'idle'} data-magnetic>
                     {paying === 'idle' ? (
                       <>Pay deposit {ksh(q.deposit)}</>
                     ) : (

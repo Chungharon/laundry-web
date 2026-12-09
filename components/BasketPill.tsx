@@ -15,7 +15,7 @@ export default function BasketPill() {
     <Link
       href="/book"
       data-cursor="Book"
-      className="fixed right-[84px] bottom-4 left-4 z-40 flex items-center justify-between gap-4 bg-ink py-3 pr-3 pl-4 text-paper shadow-[6px_6px_0_var(--color-cobalt)] transition-colors hover:bg-cobalt sm:right-[100px] sm:bottom-6 sm:left-auto"
+      className="fixed right-[84px] bottom-4 left-4 z-40 flex items-center justify-between gap-4 bg-ink py-3 pr-3 pl-4 text-paper shadow-[6px_6px_0_var(--color-ember)] transition-colors hover:bg-cobalt sm:right-[100px] sm:bottom-6 sm:left-auto"
     >
       <span className="label-mono whitespace-nowrap">
         <span className="max-sm:hidden">

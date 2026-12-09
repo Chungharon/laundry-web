@@ -40,7 +40,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
           {doc.sections.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-8">
               <h2 id={`${s.id}-title`} className="flex items-baseline gap-4 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.03em]">
-                <span className="font-mono text-sm font-normal text-cobalt">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-mono text-sm font-normal text-ember-deep">{String(i + 1).padStart(2, '0')}</span>
                 {s.title}
               </h2>
               <div className="mt-4 grid gap-4 text-[17px] leading-relaxed text-ink/85">
@@ -50,7 +50,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
                   ) : (
                     <ul key={j} className="grid gap-2">
                       {block.map((item) => (
-                        <li key={item} className="relative pl-6 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-3 before:bg-cobalt">
+                        <li key={item} className="relative pl-6 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-3 before:bg-ember">
                           {item}
                         </li>
                       ))}

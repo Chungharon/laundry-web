@@ -11,6 +11,8 @@ const buttonVariants = cva(
       variant: {
         solid: 'bg-ink text-paper hover:bg-cobalt',
         cobalt: 'bg-cobalt text-paper hover:bg-ink',
+        // The main action. On ink backgrounds add `hover:bg-paper hover:text-ink`.
+        ember: 'bg-ember text-ink hover:bg-ink hover:text-paper',
         paper: 'bg-paper text-ink hover:bg-cobalt hover:text-paper',
         outline: 'border border-current bg-transparent hover:bg-paper hover:text-ink hover:border-paper',
         outlineInk: 'border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper',

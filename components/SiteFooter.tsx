@@ -36,7 +36,7 @@ export default function SiteFooter() {
           <p className="label-mono text-paper/50">Newsletter</p>
           <h2 id="newsletter-title" className="mt-3 font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.9] uppercase">
             Fresh offers, <br className="max-sm:hidden" />
-            <span className="text-electric">no spam</span>
+            <span className="text-ember">no spam</span>
           </h2>
           <p className="mt-4 max-w-[42ch] text-paper/70">
             Subscribe for discounts, new areas and laundry tips from {site.brand}.
@@ -59,13 +59,13 @@ export default function SiteFooter() {
             <ul className="grid gap-2 font-mono text-xs uppercase">
               {nav.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="hover:text-electric">
+                  <Link href={n.href} className="hover:text-ember">
                     {n.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/book" className="text-electric hover:text-paper">
+                <Link href="/book" className="text-ember hover:text-paper">
                   {site.cta} →
                 </Link>
               </li>
@@ -81,9 +81,9 @@ export default function SiteFooter() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-3 font-mono text-xs uppercase hover:text-electric"
+                    className="group inline-flex items-center gap-3 font-mono text-xs uppercase hover:text-ember"
                   >
-                    <span className="grid size-9 place-items-center border border-paper/30 transition-colors group-hover:border-electric">
+                    <span className="grid size-9 place-items-center border border-paper/30 transition-colors group-hover:border-ember">
                       <Icon className="size-[18px]" />
                     </span>
                     {label}

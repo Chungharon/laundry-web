@@ -118,7 +118,7 @@ export default function Home() {
         className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] place-items-center bg-ink p-6 text-paper"
       >
         <span className="label-mono">{site.brand}</span>
-        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-electric tabular-nums">
+        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-ember tabular-nums">
           000
         </span>
         <span className="label-mono">{site.city}</span>
@@ -176,7 +176,8 @@ export default function Home() {
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 font-mono text-[13px] uppercase max-sm:grid-cols-1">
           <p data-reveal className="max-w-[26ch] opacity-0">{site.tagline}. M-Pesa or card.</p>
-          <Button asChild variant="paper" size="lg" data-reveal data-magnetic className="justify-self-center opacity-0 max-sm:justify-self-stretch">
+          {/* Ember on cobalt only with the ink outline between them — the two vibrate where they touch */}
+          <Button asChild variant="ember" size="lg" data-reveal data-magnetic className="justify-self-center border-2 border-ink opacity-0 max-sm:justify-self-stretch">
             <a href="#services">
               {site.cta} <ArrowDown aria-hidden="true" />
             </a>
