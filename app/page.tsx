@@ -118,7 +118,7 @@ export default function Home() {
         className="fixed inset-0 z-50 grid grid-rows-[auto_1fr_auto] place-items-center bg-ink p-6 text-paper"
       >
         <span className="label-mono">{site.brand}</span>
-        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-electric tabular-nums">
+        <span data-count className="font-display text-[clamp(7rem,28vw,22rem)] leading-none text-ember tabular-nums">
           000
         </span>
         <span className="label-mono">{site.city}</span>

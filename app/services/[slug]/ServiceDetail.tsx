@@ -211,7 +211,7 @@ export default function ServiceDetail({ slug, index, nextSlug }: { slug: string;
           <p className="mt-1 text-sm text-ink/60">
             You pay a {Math.round(site.pricing.deposit.percent * 100)}% deposit to book. The balance is set after weighing.
           </p>
-          <Button onClick={onAdd} size="lg" className="mt-4 w-full" data-magnetic>
+          <Button onClick={onAdd} variant="ember" size="lg" className="mt-4 w-full" data-magnetic>
             {existing ? 'Update basket' : 'Add to basket'}
           </Button>
           <p role="status" className="mt-3 min-h-6 font-mono text-xs uppercase">

@@ -30,8 +30,8 @@ export default function NewsletterForm() {
 
   if (state.kind === 'done') {
     return (
-      <p role="status" className="flex items-center gap-3 border-b-2 border-electric py-3 text-lg">
-        <Check className="size-5 shrink-0 text-electric" aria-hidden="true" />
+      <p role="status" className="flex items-center gap-3 border-b-2 border-ember py-3 text-lg">
+        <Check className="size-5 shrink-0 text-ember" aria-hidden="true" />
         You’re subscribed. Watch your inbox for offers and tips.
       </p>
     )
@@ -58,7 +58,7 @@ export default function NewsletterForm() {
           }}
           aria-invalid={!!error}
           aria-describedby={`${id}-help`}
-          className="min-w-0 flex-1 border-0 border-b-2 border-paper/60 bg-transparent px-0 py-3 text-lg text-paper outline-none placeholder:text-paper/35 focus:border-electric aria-[invalid=true]:border-[#ff8a7a]"
+          className="min-w-0 flex-1 border-0 border-b-2 border-paper/60 bg-transparent px-0 py-3 text-lg text-paper outline-none placeholder:text-paper/35 focus:border-ember aria-[invalid=true]:border-[#ff8a7a]"
         />
         <Button type="submit" variant="paper" size="md" disabled={state.kind === 'sending'}>
           {state.kind === 'sending' ? 'Subscribing…' : 'Subscribe'}
@@ -71,7 +71,7 @@ export default function NewsletterForm() {
         ) : (
           <>
             No spam, unsubscribe anytime. See our{' '}
-            <Link href="/privacy" className="underline underline-offset-4 hover:text-electric">
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-ember">
               Privacy policy
             </Link>
             .

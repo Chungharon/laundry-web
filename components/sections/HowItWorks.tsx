@@ -97,7 +97,7 @@ export default function HowItWorks() {
     >
       <div className="flex items-end justify-between gap-6 px-[clamp(16px,4vw,56px)] pb-8 max-sm:flex-col max-sm:items-start">
         <h2 id="how-title" data-fx="lines" className="font-display text-[clamp(3.6rem,10vw,9rem)] leading-[0.85] uppercase">
-          How it <span className="text-electric">works</span>
+          How it <span className="text-ember">works</span>
         </h2>
         <p data-fx="rise" className="label-mono max-w-[34ch] text-right leading-relaxed text-paper/70 max-sm:text-left">
           From your door and back again. Five steps, one order page to follow them.
@@ -120,7 +120,7 @@ export default function HowItWorks() {
               <span
                 data-num
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-4 -bottom-10 font-display text-[clamp(10rem,18vw,16rem)] leading-none text-electric/20 select-none"
+                className="pointer-events-none absolute -right-4 -bottom-10 font-display text-[clamp(10rem,18vw,16rem)] leading-none text-paper/[0.06] select-none"
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -128,7 +128,7 @@ export default function HowItWorks() {
                 <span className="label-mono text-paper/60">Step {String(i + 1).padStart(2, '0')}</span>
                 <span className="label-mono bg-paper px-2 py-1 text-ink">{s.tag}</span>
               </div>
-              <Icon className="mt-10 size-14 text-electric max-lg:mt-6 max-lg:size-10" strokeWidth={1.25} aria-hidden="true" />
+              <Icon className="mt-10 size-14 text-paper max-lg:mt-6 max-lg:size-10" strokeWidth={1.25} aria-hidden="true" />
               <h3 className="mt-6 text-[clamp(2.2rem,3.6vw,3.4rem)] leading-none font-extrabold tracking-[-0.04em] lowercase">
                 {s.title}
               </h3>
@@ -140,7 +140,7 @@ export default function HowItWorks() {
           <p className="text-[clamp(1.8rem,3vw,2.6rem)] leading-tight font-semibold tracking-tight">
             Ready when you are.
           </p>
-          <Button asChild variant="cobalt" size="lg" className="self-start" data-magnetic>
+          <Button asChild variant="ember" size="lg" className="self-start hover:bg-paper hover:text-ink" data-magnetic>
             <Link href="/book">
               {site.cta} <ArrowRight aria-hidden="true" />
             </Link>
@@ -149,7 +149,7 @@ export default function HowItWorks() {
       </ol>
 
       <div aria-hidden="true" className="mx-[clamp(16px,4vw,56px)] mt-8 h-px bg-paper/20 max-lg:hidden">
-        <div ref={bar} className="h-[3px] origin-left -translate-y-px scale-x-0 bg-electric" />
+        <div ref={bar} className="h-[3px] origin-left -translate-y-px scale-x-0 bg-ember" />
       </div>
     </section>
   )
