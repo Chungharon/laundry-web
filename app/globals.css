@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Laundry Hub — the Showreel poster system with a cobalt accent */
+@theme {
+  --color-ink: #0e0d0b;
+  --color-paper: #f1ece1;
+  --color-cobalt: #1f3ea0;
+  --color-cobalt-deep: #142a6e;
+  --color-electric: #4d7bff; /* cobalt that reads on ink */
+  --color-sky: #c9d8ff;
+  --color-line: rgb(14 13 11 / 0.18);
+
+  --font-display: var(--font-anton), 'Anton', Impact, sans-serif;
+  --font-sans: var(--font-grotesk), 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-poster: clamp(5.2rem, 19vw, 19rem);
+
+  /* 900px: where the services grid goes to 4 columns (laptops, even when scaled) */
+  --breakpoint-lap: 56.25rem;
+  --ease-out-expo: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer utilities {
+  /* Small uppercase monospace labels used across the poster layout */
+  .label-mono {
+    @apply font-mono text-xs uppercase tracking-wide;
+  }
+}
+
+/* Motion helpers (components/motion) */
+.fx-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.has-cursor [data-cursor],
+.has-cursor [data-cursor] * {
+  cursor: none;
+}
+
+@keyframes wa-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
