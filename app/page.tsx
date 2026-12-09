@@ -213,8 +213,8 @@ export default function Home() {
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 font-mono text-[13px] uppercase max-sm:grid-cols-1">
           <p data-reveal className="max-w-[26ch] opacity-0">{site.tagline}. M-Pesa or card.</p>
-          {/* Ember on cobalt only with the ink outline between them — the two vibrate where they touch */}
-          <Button asChild variant="ember" size="lg" data-reveal data-magnetic className="justify-self-center border-2 border-ink opacity-0 max-sm:justify-self-stretch">
+          {/* Ember on cobalt only with an outline between them — the two vibrate where they touch */}
+          <Button asChild variant="ember" size="lg" data-reveal data-magnetic className="justify-self-center border-2 border-paper text-paper opacity-0 max-sm:justify-self-stretch">
             <a href="#services">
               {site.cta} <ArrowDown aria-hidden="true" />
             </a>
