@@ -13,6 +13,16 @@ export const site = {
   // Areas you pick up from (placeholder)
   areas: ['Kilimani', 'Westlands', 'Lavington', 'Kileleshwa', 'Parklands', 'South B', 'South C', 'Karen', 'Langata', 'Ruaka'],
 
+  // Customer service. PLACEHOLDERS — replace with your real number and pages.
+  contact: {
+    whatsapp: '254700000000', // international format, digits only (no +, no spaces)
+    whatsappMessage: 'Hi Laundry Hub! I have a question about a pickup.',
+  },
+  social: {
+    instagram: 'https://www.instagram.com/', // e.g. https://www.instagram.com/your.handle
+    facebook: 'https://www.facebook.com/', // e.g. https://www.facebook.com/yourpage
+  },
+
   pricing: {
     deliveryFee: 200, // KSh, per order
     freeDeliveryOver: 2000, // KSh estimate at which delivery is free
