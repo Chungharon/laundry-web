@@ -15,6 +15,16 @@
  *  - subscribeToOrder   → Firestore onSnapshot on the order doc (the Flutter driver
  *                         app updates `status`, `driver`, `weighedKg`, `finalTotal`)
  *  - getAvailableSlots  → your scheduling rules / a `slots` collection
+ *
+ * Customer accounts (passwordless — a one-time code, no passwords):
+ *  - sendSignInCode     → Firebase Auth signInWithPhoneNumber (SMS) for phones;
+ *                         for email, a Cloud Function that emails a 6-digit code
+ *  - verifySignInCode   → confirmationResult.confirm(code) / verify the emailed code,
+ *                         then load or create `customers/{uid}`
+ *  - getCurrentCustomer → onAuthStateChanged + read `customers/{uid}`
+ *  - saveCustomer       → update `customers/{uid}` (name, email, saved addresses)
+ *  - signOutCustomer    → signOut(auth)
+ *  - listCustomerOrders → query `orders` where customerId == uid, newest first
  */
 import type { BasketLine, Quote } from './pricing'
 
@@ -52,6 +62,7 @@ export type NewOrder = {
   delivery: { date: string; slot: string }
   express: boolean
   quote: Quote
+  customerId?: string // set when the customer was signed in
 }
 
 export type Order = NewOrder & {
@@ -136,9 +147,112 @@ export async function getAvailableSlots(date: string, area: string): Promise<{ s
 }
 
 // ---------------------------------------------------------------------------
+// Customer accounts
+
+export type SavedAddress = {
+  id: string
+  label: string // Home, Work, …
+  area: string
+  address: string
+  notes?: string
+}
+
+export type Customer = {
+  id: string
+  name: string
+  phone?: string // 2547XXXXXXXX
+  email?: string
+  signInWith: SignInMethod // the detail that receives sign-in codes
+  addresses: SavedAddress[]
+  createdAt: number
+}
+
+export type SignInMethod = 'phone' | 'email'
+
+/** The code the demo accepts. Real codes come by SMS or email. */
+export const DEMO_CODE = '123456'
+
+/** Sends a 6-digit sign-in code to a phone (SMS) or an email address. */
+export async function sendSignInCode(method: SignInMethod, value: string): Promise<PaymentResult> {
+  // TODO(backend): phone → signInWithPhoneNumber(auth, '+' + value, recaptchaVerifier)
+  //                email → call your Cloud Function that emails a code
+  void method
+  void value
+  await wait(900)
+  return { ok: true }
+}
+
+/** Checks the code. Signs the customer in, creating the account the first time. */
+export async function verifySignInCode(
+  method: SignInMethod,
+  value: string,
+  code: string
+): Promise<{ ok: true; customer: Customer; isNew: boolean } | { ok: false; message: string }> {
+  // TODO(backend): confirmationResult.confirm(code), then get-or-create customers/{uid}
+  await wait(700)
+  if (code !== DEMO_CODE) return { ok: false, message: 'That code doesn’t match. Check it and try again.' }
+  const all = demoCustomers()
+  let customer = Object.values(all).find((c) => (method === 'phone' ? c.phone === value : c.email === value))
+  const isNew = !customer || !customer.name
+  if (!customer) {
+    customer = {
+      id: 'cus_' + Math.random().toString(36).slice(2, 10),
+      name: '',
+      ...(method === 'phone' ? { phone: value } : { email: value }),
+      signInWith: method,
+      addresses: [],
+      createdAt: Date.now(),
+    }
+    all[customer.id] = customer
+    demoSaveCustomers(all)
+  }
+  try {
+    localStorage.setItem(SESSION_KEY, customer.id)
+  } catch {}
+  return { ok: true, customer, isNew }
+}
+
+/** The signed-in customer, or null. */
+export async function getCurrentCustomer(): Promise<Customer | null> {
+  // TODO(backend): wait for onAuthStateChanged, then read customers/{uid}
+  try {
+    const id = localStorage.getItem(SESSION_KEY)
+    return id ? (demoCustomers()[id] ?? null) : null
+  } catch {
+    return null
+  }
+}
+
+/** Saves profile details and addresses. */
+export async function saveCustomer(customer: Customer): Promise<Customer> {
+  // TODO(backend): setDoc(doc(db, 'customers', customer.id), customer, { merge: true })
+  const all = demoCustomers()
+  all[customer.id] = customer
+  demoSaveCustomers(all)
+  return customer
+}
+
+export async function signOutCustomer(): Promise<void> {
+  // TODO(backend): await signOut(auth)
+  try {
+    localStorage.removeItem(SESSION_KEY)
+  } catch {}
+}
+
+/** The customer's orders, newest first. */
+export async function listCustomerOrders(customer: Customer): Promise<Order[]> {
+  // TODO(backend): query(collection(db, 'orders'), where('customerId', '==', customer.id), orderBy('createdAt', 'desc'))
+  return Object.values(demoAll())
+    .filter((o) => o.customerId === customer.id || (!!customer.phone && o.phone === customer.phone))
+    .sort((a, b) => b.createdAt - a.createdAt)
+}
+
+// ---------------------------------------------------------------------------
 // Demo storage (delete when the real backend is wired up)
 
 const KEY = 'laundryhub.demoOrders'
+const CUSTOMERS_KEY = 'laundryhub.demoCustomers'
+const SESSION_KEY = 'laundryhub.demoSession'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function demoAll(): Record<string, Order> {
@@ -147,6 +261,18 @@ function demoAll(): Record<string, Order> {
   } catch {
     return {}
   }
+}
+function demoCustomers(): Record<string, Customer> {
+  try {
+    return JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+function demoSaveCustomers(all: Record<string, Customer>) {
+  try {
+    localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(all))
+  } catch {}
 }
 function demoSave(order: Order) {
   const all = demoAll()
