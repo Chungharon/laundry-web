@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CreditCard, Loader2, Minus, Plus, Smartphone, X } from 'lucide-react'
 import SiteBar from '@/components/SiteBar'
 import ServiceIcon from '@/components/ServiceIcon'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { getService, ksh, qtyLabel } from '@/data/services'
 import { site } from '@/data/site'
 import { createOrder, getAvailableSlots, startCardPayment, startMpesaPayment, DEMO } from '@/lib/backend'
+import { useAuth } from '@/lib/auth'
 import { useBasket } from '@/lib/basket'
 import { normalizeKePhone, prettyKePhone } from '@/lib/phone'
 import { lineEstimate, quote } from '@/lib/pricing'
@@ -60,6 +61,26 @@ export default function BookPage() {
   const [method, setMethod] = useState<'mpesa' | 'card'>('mpesa')
   const [payPhone, setPayPhone] = useState('')
   const [paying, setPaying] = useState<'idle' | 'creating' | 'awaiting'>('idle')
+  // Account (optional): prefill details and offer saved addresses
+  const { customer, ready: authReady, update: updateCustomer } = useAuth()
+  const [saveAddress, setSaveAddress] = useState(true)
+  const prefilled = useRef(false)
+  const pickSaved = (a: { area: string; address: string; notes?: string }) => {
+    setArea(a.area)
+    setAddress(a.address)
+    setNotes(a.notes ?? '')
+  }
+  useEffect(() => {
+    if (!customer || prefilled.current) return
+    prefilled.current = true
+    if (customer.name) setName((n) => n || customer.name)
+    if (customer.phone) setPhone((p) => p || prettyKePhone(customer.phone!))
+    // /book?address=<id> comes from "Book a pickup here" on the account page
+    const wanted = new URLSearchParams(window.location.search).get('address')
+    const a = customer.addresses.find((x) => x.id === wanted) ?? customer.addresses[0]
+    if (a) pickSaved(a)
+  }, [customer])
+  const savedMatch = customer?.addresses.find((a) => a.area === area && a.address === address.trim())
 
   const q = useMemo(() => quote(lines, express), [lines, express])
   const pickupDays = useMemo(() => Array.from({ length: 7 }, (_, i) => isoDay(i)), [])
@@ -120,7 +141,23 @@ export default function BookPage() {
         delivery: { date: deliveryDate, slot: deliverySlot },
         express,
         quote: q,
+        ...(customer ? { customerId: customer.id } : {}),
       })
+      if (customer && saveAddress && !savedMatch && area && address.trim()) {
+        await updateCustomer({
+          ...customer,
+          addresses: [
+            ...customer.addresses,
+            {
+              id: 'adr_' + Math.random().toString(36).slice(2, 8),
+              label: customer.addresses.length === 0 ? 'Home' : 'Other',
+              area,
+              address: address.trim(),
+              ...(notes.trim() ? { notes: notes.trim() } : {}),
+            },
+          ],
+        })
+      }
       setPaying('awaiting')
       const res =
         method === 'mpesa'
@@ -237,6 +274,47 @@ export default function BookPage() {
 
                 {step === 1 && (
                   <div className="grid grid-cols-2 gap-x-6 gap-y-6 max-sm:grid-cols-1">
+                    {authReady && !customer && (
+                      <p className="col-span-2 border border-ink/25 px-4 py-3 text-[15px] max-sm:col-span-1">
+                        Have an account?{' '}
+                        <Link href="/account?next=/book" className="font-medium text-cobalt underline underline-offset-4">
+                          Sign in
+                        </Link>{' '}
+                        to use your saved details — or carry on as a guest.
+                      </p>
+                    )}
+                    {customer && customer.addresses.length > 0 && (
+                      <div className="col-span-2 max-sm:col-span-1">
+                        <p className="label-mono mb-2" id="saved-label">Saved addresses</p>
+                        <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="saved-label">
+                          {customer.addresses.map((a) => (
+                            <button
+                              key={a.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={savedMatch?.id === a.id}
+                              onClick={() => pickSaved(a)}
+                              className={cn(
+                                'border px-3 py-2 text-left',
+                                savedMatch?.id === a.id ? 'border-cobalt bg-cobalt text-paper' : 'border-ink hover:bg-ink/5'
+                              )}
+                            >
+                              <span className="block font-mono text-xs uppercase">{a.label} · {a.area}</span>
+                              <span className={cn('block max-w-[28ch] truncate text-sm', savedMatch?.id === a.id ? 'text-paper/80' : 'text-ink/60')}>{a.address}</span>
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={!savedMatch}
+                            onClick={() => pickSaved({ area: '', address: '', notes: '' })}
+                            className={cn('border border-dashed px-3 py-2 font-mono text-xs uppercase', !savedMatch ? 'border-cobalt text-cobalt' : 'border-ink hover:bg-ink/5')}
+                          >
+                            + New address
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <Field label="Your name" id="name">
                       <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
                     </Field>
@@ -267,6 +345,17 @@ export default function BookPage() {
                     <Field label="Notes for the driver (optional)" id="notes" className="col-span-2 max-sm:col-span-1">
                       <input id="notes" placeholder="Gate code, landmark, call on arrival…" value={notes} onChange={(e) => setNotes(e.target.value)} className={inputCls} />
                     </Field>
+                    {customer && !savedMatch && (
+                      <label className="col-span-2 inline-flex cursor-pointer items-center gap-3 text-[15px] max-sm:col-span-1">
+                        <input
+                          type="checkbox"
+                          checked={saveAddress}
+                          onChange={(e) => setSaveAddress(e.target.checked)}
+                          className="size-5 accent-[var(--color-cobalt)]"
+                        />
+                        Save this address to my account
+                      </label>
+                    )}
                   </div>
                 )}
 

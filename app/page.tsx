@@ -6,6 +6,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowRight, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
 import ClothScene from '@/components/hero/ClothScene'
+import AccountLink from '@/components/AccountLink'
 import SiteFooter from '@/components/SiteFooter'
 import Faq from '@/components/sections/Faq'
 import HowItWorks from '@/components/sections/HowItWorks'
@@ -147,9 +148,12 @@ export default function Home() {
             <a href="#pricing" className="hover:text-sky">Pricing</a>
             <a href="#faq" className="hover:text-sky">FAQ</a>
           </nav>
-          <Button asChild variant="outline" size="sm" data-magnetic>
-            <Link href="/book">{site.cta}</Link>
-          </Button>
+          <div className="flex items-center gap-5 max-sm:gap-3">
+            <AccountLink className="text-[13px] hover:text-sky max-sm:[&>span]:sr-only" />
+            <Button asChild variant="outline" size="sm" data-magnetic>
+              <Link href="/book">{site.cta}</Link>
+            </Button>
+          </div>
         </header>
 
         <div className="grid grid-cols-2 gap-y-5 pt-6 font-mono text-[clamp(13px,1.3vw,18px)] uppercase leading-tight">

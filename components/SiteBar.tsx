@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { ShoppingBag } from 'lucide-react'
+import AccountLink from '@/components/AccountLink'
 import { useBasket } from '@/lib/basket'
 import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ export default function SiteBar({ tone = 'paper', className }: { tone?: 'paper' 
       </Link>
       <nav aria-label="Main" className="flex items-center gap-5 font-mono text-xs uppercase">
         <Link href="/#services" className="hover:text-cobalt max-sm:hidden">Services</Link>
+        <AccountLink className={tone === 'paper' ? 'hover:text-cobalt' : 'hover:text-sky'} />
         <Link href="/book" className="inline-flex items-center gap-2 hover:text-cobalt" data-magnetic>
           <ShoppingBag className="size-4" aria-hidden="true" />
           <span>Basket{ready && count > 0 ? ` (${count})` : ''}</span>
