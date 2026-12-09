@@ -3,6 +3,7 @@ import { Anton, Inter_Tight, JetBrains_Mono } from 'next/font/google'
 import SmoothScroll from '@/components/motion/SmoothScroll'
 import Cursor from '@/components/motion/Cursor'
 import BasketPill from '@/components/BasketPill'
+import WhatsAppButton from '@/components/WhatsAppButton'
 import { BasketProvider } from '@/lib/basket'
 import './globals.css'
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <BasketPill />
         </BasketProvider>
+        <WhatsAppButton />
         <Cursor />
       </body>
     </html>
