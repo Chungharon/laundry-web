@@ -6,6 +6,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowRight, BedDouble, Blinds, Footprints, Layers, Sparkles, WashingMachine } from 'lucide-react'
 import ClothScene from '@/components/hero/ClothScene'
+import SiteFooter from '@/components/SiteFooter'
 import Faq from '@/components/sections/Faq'
 import HowItWorks from '@/components/sections/HowItWorks'
 import Pricing from '@/components/sections/Pricing'
@@ -258,19 +259,7 @@ export default function Home() {
       <Pricing />
       <Faq />
 
-      <footer className="grid grid-cols-[1fr_auto] items-end gap-6 bg-ink px-[clamp(16px,4vw,56px)] pt-14 pb-8 text-paper max-sm:grid-cols-1">
-        <div>
-          <span className="font-display text-[clamp(3rem,9vw,7rem)] leading-none uppercase">{site.brand}</span>
-          <p className="label-mono mt-3 text-paper/70">{site.city} · {site.hours}</p>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase">
-          <a href="#services" className="hover:text-electric">Services</a>
-          <a href="#how" className="hover:text-electric">How it works</a>
-          <a href="#pricing" className="hover:text-electric">Pricing</a>
-          <a href="#faq" className="hover:text-electric">FAQ</a>
-          <Link href="/book" className="text-electric hover:text-paper">{site.cta} →</Link>
-        </nav>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }
