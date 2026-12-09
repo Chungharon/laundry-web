@@ -25,6 +25,11 @@
  *  - saveCustomer       → update `customers/{uid}` (name, email, saved addresses)
  *  - signOutCustomer    → signOut(auth)
  *  - listCustomerOrders → query `orders` where customerId == uid, newest first
+ *
+ * Newsletter:
+ *  - subscribeToNewsletter → a Next route handler / Cloud Function that adds the
+ *                            email to your mailing list (Mailchimp, Brevo, …) —
+ *                            keep the provider's API key on the server
  */
 import type { BasketLine, Quote } from './pricing'
 
@@ -248,9 +253,24 @@ export async function listCustomerOrders(customer: Customer): Promise<Order[]> {
 }
 
 // ---------------------------------------------------------------------------
+// Newsletter
+
+/** Adds an email address to the newsletter list. Subscribing twice is not an error. */
+export async function subscribeToNewsletter(email: string): Promise<PaymentResult> {
+  // TODO(backend): POST to your route handler, which calls the mailing-list provider
+  await wait(800)
+  try {
+    const list: string[] = JSON.parse(localStorage.getItem(NEWSLETTER_KEY) || '[]')
+    if (!list.includes(email)) localStorage.setItem(NEWSLETTER_KEY, JSON.stringify([...list, email]))
+  } catch {}
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
 // Demo storage (delete when the real backend is wired up)
 
 const KEY = 'laundryhub.demoOrders'
+const NEWSLETTER_KEY = 'laundryhub.demoNewsletter'
 const CUSTOMERS_KEY = 'laundryhub.demoCustomers'
 const SESSION_KEY = 'laundryhub.demoSession'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

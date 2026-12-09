@@ -440,6 +440,18 @@ export default function BookPage() {
                           : 'Opening secure card payment…'}
                       </p>
                     )}
+                    {/* Opens in a new tab so the booking details entered so far aren't lost */}
+                    <p className="text-sm text-ink/60">
+                      By paying the deposit, you agree to our{' '}
+                      <Link href="/terms" target="_blank" className="underline underline-offset-4 hover:text-cobalt">
+                        Terms &amp; conditions<span className="sr-only"> (opens in a new tab)</span>
+                      </Link>{' '}
+                      and{' '}
+                      <Link href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-cobalt">
+                        Privacy policy<span className="sr-only"> (opens in a new tab)</span>
+                      </Link>
+                      .
+                    </p>
                   </div>
                 )}
               </>
