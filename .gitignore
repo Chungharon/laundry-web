@@ -17,3 +17,5 @@ npm-debug.log*
 
 # vercel
 .vercel
+
+!.env.example

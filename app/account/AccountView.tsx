@@ -9,7 +9,7 @@ import SiteFooter from '@/components/SiteFooter'
 import { Button } from '@/components/ui/button'
 import { getService, ksh } from '@/data/services'
 import { site } from '@/data/site'
-import { DEMO, STATUS_STEPS, listCustomerOrders, type Customer, type Order, type SavedAddress } from '@/lib/backend'
+import { DEMO, STATUS_STEPS, changePassword, changePhone, listCustomerOrders, type Customer, type Order, type SavedAddress } from '@/lib/backend'
 import { firstName, useAuth } from '@/lib/auth'
 import { normalizeKePhone, prettyKePhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
@@ -27,7 +27,7 @@ function safeNext(): string | null {
 export default function AccountView() {
   const { customer, ready } = useAuth()
   const router = useRouter()
-  const complete = !!customer && !!customer.name
+  const complete = !!customer
 
   // Coming from a "Sign in" link elsewhere (e.g. /account?next=/book): go back there once signed in
   useEffect(() => {
@@ -107,7 +107,7 @@ function Dashboard({ customer }: { customer: Customer }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {DEMO && <span className="label-mono bg-ink px-3 py-2 text-paper">Demo account</span>}
+          {DEMO && <span className="label-mono bg-ink px-3 py-2 text-paper">Demo orders</span>}
           <Button variant="outlineInk" size="sm" onClick={() => signOut()}>
             <LogOut aria-hidden="true" /> Sign out
           </Button>
@@ -266,14 +266,18 @@ function AddressesPanel({ customer }: { customer: Customer }) {
       address: address.trim(),
       ...(notes.trim() ? { notes: notes.trim() } : {}),
     }
-    await update({ ...customer, addresses: [...customer.addresses, a] })
+    const failed = await update({ ...customer, addresses: [...customer.addresses, a] })
+    if (failed) return setError(failed.message)
     setAdding(false)
     setArea('')
     setAddress('')
     setNotes('')
     setError(null)
   }
-  const remove = (id: string) => update({ ...customer, addresses: customer.addresses.filter((a) => a.id !== id) })
+  const remove = async (id: string) => {
+    const failed = await update({ ...customer, addresses: customer.addresses.filter((a) => a.id !== id) })
+    if (failed) setError(failed.message)
+  }
 
   return (
     <div className="grid gap-8">
@@ -379,82 +383,198 @@ function AddressesPanel({ customer }: { customer: Customer }) {
 // ---------------------------------------------------------------------------
 
 function ProfilePanel({ customer }: { customer: Customer }) {
-  const { update, signOut } = useAuth()
+  return (
+    <div className="grid max-w-[720px] gap-12">
+      <NameForm customer={customer} />
+      <PhoneForm customer={customer} />
+      <PasswordForm />
+      <div>
+        <SignOutButton />
+      </div>
+    </div>
+  )
+}
+
+function SignOutButton() {
+  const { signOut } = useAuth()
+  return (
+    <Button type="button" variant="outlineInk" onClick={() => signOut()}>
+      <LogOut aria-hidden="true" /> Sign out
+    </Button>
+  )
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-6 border-t border-ink pt-6">
+      <div>
+        <h2 className="text-2xl font-extrabold tracking-[-0.03em] lowercase">{title}</h2>
+        {note && <p className="mt-1 text-sm text-ink/60">{note}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Status({ state, error }: { state: 'idle' | 'saving' | 'saved'; error: string | null }) {
+  return (
+    <>
+      {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+      <span role="status" className="label-mono text-cobalt">{state === 'saved' ? 'Saved ✓' : ''}</span>
+    </>
+  )
+}
+
+function NameForm({ customer }: { customer: Customer }) {
+  const { update } = useAuth()
   const [name, setName] = useState(customer.name)
-  const [phone, setPhone] = useState(customer.phone ? prettyKePhone(customer.phone) : '')
-  const [email, setEmail] = useState(customer.email ?? '')
   const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string | null>(null)
-  const byPhone = customer.signInWith === 'phone'
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
     if (name.trim().length < 2) return setError('Enter your name.')
-    const p = phone.trim() ? normalizeKePhone(phone) : null
-    if (!byPhone && !p) return setError('Enter a Kenyan mobile number so the driver can reach you.')
-    const em = email.trim().toLowerCase()
-    if (byPhone && em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return setError('That email doesn’t look right.')
     setState('saving')
-    await update({
-      ...customer,
-      name: name.trim(),
-      ...(byPhone ? { email: em || undefined } : { phone: p! }),
-    })
+    const failed = await update({ ...customer, name: name.trim() })
+    if (failed) {
+      setState('idle')
+      return setError(failed.fields.name ?? failed.message)
+    }
     setState('saved')
   }
 
   return (
-    <form onSubmit={save} noValidate className="grid max-w-[720px] gap-7">
-      <div>
-        <label htmlFor="p-name" className="label-mono">Name</label>
-        <input id="p-name" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setState('idle') }} className={inputCls} />
-      </div>
-      <div className="grid grid-cols-2 gap-7 max-sm:grid-cols-1">
+    <Section title="your details">
+      <form onSubmit={save} noValidate className="grid gap-6">
         <div>
-          <label htmlFor="p-phone" className="label-mono">Mobile number{byPhone && ' · sign-in'}</label>
-          <input
-            id="p-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="0712 345 678"
-            value={phone}
-            readOnly={byPhone}
-            aria-describedby={byPhone ? 'signin-note' : undefined}
-            onChange={(e) => { setPhone(e.target.value); setState('idle') }}
-            className={cn(inputCls, byPhone && 'border-ink/30 text-ink/60')}
-          />
+          <label htmlFor="p-name" className="label-mono">Name</label>
+          <input id="p-name" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setState('idle') }} className={inputCls} />
         </div>
         <div>
-          <label htmlFor="p-email" className="label-mono">Email{!byPhone ? ' · sign-in' : ' (optional)'}</label>
-          <input
-            id="p-email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            readOnly={!byPhone}
-            aria-describedby={!byPhone ? 'signin-note' : undefined}
-            onChange={(e) => { setEmail(e.target.value); setState('idle') }}
-            className={cn(inputCls, !byPhone && 'border-ink/30 text-ink/60')}
-          />
+          <label htmlFor="p-email" className="label-mono">Email · sign-in</label>
+          <input id="p-email" type="email" value={customer.email} readOnly aria-describedby="p-email-note" className={cn(inputCls, 'border-ink/30 text-ink/60')} />
+          <p id="p-email-note" className="mt-2 text-sm text-ink/55">Your email is your sign-in and can’t be changed. To use a different one, create a new account.</p>
         </div>
-      </div>
-      <p id="signin-note" className="-mt-3 text-sm text-ink/55">
-        Your sign-in {byPhone ? 'number' : 'email'} receives your codes. To change it, message us on WhatsApp.
-      </p>
-      {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={state === 'saving'} data-magnetic>
-          {state === 'saving' && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Save changes
-        </Button>
-        <Button type="button" variant="outlineInk" onClick={() => signOut()}>
-          <LogOut aria-hidden="true" /> Sign out
-        </Button>
-        <span role="status" className="label-mono text-cobalt">{state === 'saved' ? 'Saved ✓' : ''}</span>
-      </div>
-    </form>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={state === 'saving'} data-magnetic>
+            {state === 'saving' && <Loader2 className="animate-spin" aria-hidden="true" />}
+            Save changes
+          </Button>
+          <Status state={state} error={error} />
+        </div>
+      </form>
+    </Section>
+  )
+}
+
+function PhoneForm({ customer }: { customer: Customer }) {
+  const { signedIn } = useAuth()
+  const [phone, setPhone] = useState(customer.phone ? prettyKePhone(customer.phone) : '')
+  const [password, setPassword] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const changed = (customer.phone ?? '') !== (normalizeKePhone(phone) ?? '')
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setFields({})
+    const n = normalizeKePhone(phone)
+    if (!n) return setFields({ phone: 'Enter a Kenyan mobile number, e.g. 0712 345 678.' })
+    if (!password) return setFields({ currentPassword: 'Enter your password to confirm.' })
+    setState('saving')
+    const res = await changePhone(n, password)
+    if (!res.ok) {
+      setState('idle')
+      setFields(res.fields)
+      return setError(Object.keys(res.fields).length ? null : res.message)
+    }
+    signedIn(res.customer)
+    setPassword('')
+    setState('saved')
+  }
+
+  return (
+    <Section title="mobile number" note="Our driver calls this number, and M-Pesa requests go to it. We email you whenever it changes.">
+      <form onSubmit={save} noValidate className="grid gap-6">
+        <div>
+          <label htmlFor="p-phone" className="label-mono">Mobile number</label>
+          <input id="p-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={phone} onChange={(e) => { setPhone(e.target.value); setState('idle') }} aria-invalid={!!fields.phone || undefined} className={inputCls} />
+          {fields.phone && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{fields.phone}</p>}
+        </div>
+        {changed && (
+          <div>
+            <label htmlFor="p-phone-pw" className="label-mono">Your password, to confirm</label>
+            <input id="p-phone-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.currentPassword || undefined} className={inputCls} />
+            {fields.currentPassword && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{fields.currentPassword}</p>}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={state === 'saving' || !changed} data-magnetic>
+            {state === 'saving' && <Loader2 className="animate-spin" aria-hidden="true" />}
+            Save number
+          </Button>
+          <Status state={state} error={error} />
+        </div>
+      </form>
+    </Section>
+  )
+}
+
+function PasswordForm() {
+  const { signedIn } = useAuth()
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const [fields, setFields] = useState<Record<string, string>>({})
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setFields({})
+    if (!current) return setFields({ currentPassword: 'Enter your current password.' })
+    if (next.length < 10) return setFields({ newPassword: 'Use at least 10 characters.' })
+    setState('saving')
+    const res = await changePassword(current, next)
+    if (!res.ok) {
+      setState('idle')
+      setFields(res.fields)
+      return setError(Object.keys(res.fields).length ? null : res.message)
+    }
+    signedIn(res.customer)
+    setCurrent('')
+    setNext('')
+    setState('saved')
+  }
+
+  return (
+    <Section title="password" note="Changing it signs you out on every other device.">
+      <form onSubmit={save} noValidate className="grid gap-6">
+        <div>
+          <label htmlFor="p-current" className="label-mono">Current password</label>
+          <input id="p-current" type="password" autoComplete="current-password" value={current} onChange={(e) => { setCurrent(e.target.value); setState('idle') }} aria-invalid={!!fields.currentPassword || undefined} className={inputCls} />
+          {fields.currentPassword && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{fields.currentPassword}</p>}
+        </div>
+        <div>
+          <label htmlFor="p-new" className="label-mono">New password</label>
+          <input id="p-new" type="password" autoComplete="new-password" value={next} onChange={(e) => { setNext(e.target.value); setState('idle') }} aria-invalid={!!fields.newPassword || undefined} aria-describedby="p-new-hint" className={inputCls} />
+          {fields.newPassword ? (
+            <p role="alert" className="mt-2 text-sm font-medium text-red-700">{fields.newPassword}</p>
+          ) : (
+            <p id="p-new-hint" className="mt-2 text-sm text-ink/55">At least 10 characters. A few words in a row works well.</p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={state === 'saving'} data-magnetic>
+            {state === 'saving' && <Loader2 className="animate-spin" aria-hidden="true" />}
+            Change password
+          </Button>
+          <Status state={state} error={error} />
+        </div>
+      </form>
+    </Section>
   )
 }

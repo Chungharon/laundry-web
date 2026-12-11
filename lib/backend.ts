@@ -16,21 +16,16 @@
  *                         app updates `status`, `driver`, `weighedKg`, `finalTotal`)
  *  - getAvailableSlots  → your scheduling rules / a `slots` collection
  *
- * Customer accounts (passwordless — a one-time code, no passwords):
- *  - sendSignInCode     → Firebase Auth signInWithPhoneNumber (SMS) for phones;
- *                         for email, a Cloud Function that emails a 6-digit code
- *  - verifySignInCode   → confirmationResult.confirm(code) / verify the emailed code,
- *                         then load or create `customers/{uid}`
- *  - getCurrentCustomer → onAuthStateChanged + read `customers/{uid}`
- *  - saveCustomer       → update `customers/{uid}` (name, email, saved addresses)
- *  - signOutCustomer    → signOut(auth)
- *  - listCustomerOrders → query `orders` where customerId == uid, newest first
+ * Customer accounts are REAL: they talk to the Django API (laundryRocket) through
+ * the /api proxy in next.config.ts, with HttpOnly cookies. Email + password; the
+ * email is the identity and can't be changed. Only listCustomerOrders is still a demo.
  *
  * Newsletter:
  *  - subscribeToNewsletter → a Next route handler / Cloud Function that adds the
  *                            email to your mailing list (Mailchimp, Brevo, …) —
  *                            keep the provider's API key on the server
  */
+import { api, type ApiError } from './api'
 import type { BasketLine, Quote } from './pricing'
 
 export const DEMO = true
@@ -152,7 +147,7 @@ export async function getAvailableSlots(date: string, area: string): Promise<{ s
 }
 
 // ---------------------------------------------------------------------------
-// Customer accounts
+// Customer accounts (Django API, /api/auth/…)
 
 export type SavedAddress = {
   id: string
@@ -165,83 +160,92 @@ export type SavedAddress = {
 export type Customer = {
   id: string
   name: string
+  /** The sign-in identity. Cannot be changed. */
+  email: string
   phone?: string // 2547XXXXXXXX
-  email?: string
-  signInWith: SignInMethod // the detail that receives sign-in codes
+  /** False until SMS verification exists. */
+  phoneVerified?: boolean
   addresses: SavedAddress[]
   createdAt: number
 }
 
-export type SignInMethod = 'phone' | 'email'
+/** A failed call: a sentence for the customer, plus per-field messages when there are any. */
+export type Failure = { ok: false; message: string; fields: Record<string, string>; reason?: string; retryAfter?: number }
+export type Done<T = object> = ({ ok: true } & T) | Failure
 
-/** The code the demo accepts. Real codes come by SMS or email. */
-export const DEMO_CODE = '123456'
+type ApiCustomer = Omit<Customer, 'id' | 'phone'> & { id: number | string; phone: string | null }
+const toCustomer = (c: ApiCustomer): Customer => ({ ...c, id: String(c.id), phone: c.phone ?? undefined })
 
-/** Sends a 6-digit sign-in code to a phone (SMS) or an email address. */
-export async function sendSignInCode(method: SignInMethod, value: string): Promise<PaymentResult> {
-  // TODO(backend): phone → signInWithPhoneNumber(auth, '+' + value, recaptchaVerifier)
-  //                email → call your Cloud Function that emails a code
-  void method
-  void value
-  await wait(900)
-  return { ok: true }
+const failure = (r: ApiError): Failure => ({
+  ok: false,
+  message: r.message,
+  fields: r.fields,
+  reason: r.reason,
+  retryAfter: r.retryAfter,
+})
+
+/** What sign-up and "forgot password" hand back: where the emailed code was sent. */
+export type CodeSent = { challengeId: string; email: string; resendAfter: number }
+
+/** Step 1 of sign-up. Emails a code. No account exists until the code is entered. */
+export async function signUp(input: { name: string; email: string; phone?: string }): Promise<Done<CodeSent>> {
+  const r = await api<CodeSent>('POST', '/auth/signup', input, { retryOn401: false })
+  return r.ok ? { ok: true, ...r.data } : failure(r)
 }
 
-/** Checks the code. Signs the customer in, creating the account the first time. */
-export async function verifySignInCode(
-  method: SignInMethod,
-  value: string,
-  code: string
-): Promise<{ ok: true; customer: Customer; isNew: boolean } | { ok: false; message: string }> {
-  // TODO(backend): confirmationResult.confirm(code), then get-or-create customers/{uid}
-  await wait(700)
-  if (code !== DEMO_CODE) return { ok: false, message: 'That code doesn’t match. Check it and try again.' }
-  const all = demoCustomers()
-  let customer = Object.values(all).find((c) => (method === 'phone' ? c.phone === value : c.email === value))
-  const isNew = !customer || !customer.name
-  if (!customer) {
-    customer = {
-      id: 'cus_' + Math.random().toString(36).slice(2, 10),
-      name: '',
-      ...(method === 'phone' ? { phone: value } : { email: value }),
-      signInWith: method,
-      addresses: [],
-      createdAt: Date.now(),
-    }
-    all[customer.id] = customer
-    demoSaveCustomers(all)
-  }
-  try {
-    localStorage.setItem(SESSION_KEY, customer.id)
-  } catch {}
-  return { ok: true, customer, isNew }
+/** Step 2: the emailed code plus the password to use. Creates the account and signs in. */
+export async function verifySignUp(input: { challengeId: string; code: string; password: string }): Promise<Done<{ customer: Customer }>> {
+  const r = await api<ApiCustomer>('POST', '/auth/signup/verify', input, { retryOn401: false })
+  return r.ok ? { ok: true, customer: toCustomer(r.data) } : failure(r)
+}
+
+/** Another code for the same sign-up or password reset. */
+export async function resendCode(challengeId: string): Promise<Done<CodeSent>> {
+  const r = await api<CodeSent>('POST', '/auth/code/resend', { challengeId }, { retryOn401: false })
+  return r.ok ? { ok: true, ...r.data } : failure(r)
+}
+
+export async function signIn(email: string, password: string): Promise<Done<{ customer: Customer }>> {
+  const r = await api<ApiCustomer>('POST', '/auth/login', { email, password }, { retryOn401: false })
+  return r.ok ? { ok: true, customer: toCustomer(r.data) } : failure(r)
+}
+
+export async function requestPasswordReset(email: string): Promise<Done<CodeSent>> {
+  const r = await api<CodeSent>('POST', '/auth/password/reset', { email }, { retryOn401: false })
+  return r.ok ? { ok: true, ...r.data } : failure(r)
+}
+
+/** The emailed code plus a new password. Signs every device out; the customer then signs in. */
+export async function confirmPasswordReset(input: { challengeId: string; code: string; newPassword: string }): Promise<Done> {
+  const r = await api('POST', '/auth/password/reset/confirm', input, { retryOn401: false })
+  return r.ok ? { ok: true } : failure(r)
 }
 
 /** The signed-in customer, or null. */
 export async function getCurrentCustomer(): Promise<Customer | null> {
-  // TODO(backend): wait for onAuthStateChanged, then read customers/{uid}
-  try {
-    const id = localStorage.getItem(SESSION_KEY)
-    return id ? (demoCustomers()[id] ?? null) : null
-  } catch {
-    return null
-  }
+  const r = await api<ApiCustomer>('GET', '/auth/me')
+  return r.ok ? toCustomer(r.data) : null
 }
 
-/** Saves profile details and addresses. */
-export async function saveCustomer(customer: Customer): Promise<Customer> {
-  // TODO(backend): setDoc(doc(db, 'customers', customer.id), customer, { merge: true })
-  const all = demoCustomers()
-  all[customer.id] = customer
-  demoSaveCustomers(all)
-  return customer
+/** Saves the name and the full list of saved addresses. (Email can't be changed.) */
+export async function saveCustomer(customer: Customer): Promise<Done<{ customer: Customer }>> {
+  const r = await api<ApiCustomer>('PATCH', '/auth/me', { name: customer.name, addresses: customer.addresses })
+  return r.ok ? { ok: true, customer: toCustomer(r.data) } : failure(r)
+}
+
+export async function changePhone(phone: string, currentPassword: string): Promise<Done<{ customer: Customer }>> {
+  const r = await api<ApiCustomer>('POST', '/auth/me/phone', { phone, currentPassword })
+  return r.ok ? { ok: true, customer: toCustomer(r.data) } : failure(r)
+}
+
+/** Signs every other device out and keeps this one signed in. */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<Done<{ customer: Customer }>> {
+  const r = await api<ApiCustomer>('POST', '/auth/me/password', { currentPassword, newPassword })
+  return r.ok ? { ok: true, customer: toCustomer(r.data) } : failure(r)
 }
 
 export async function signOutCustomer(): Promise<void> {
-  // TODO(backend): await signOut(auth)
-  try {
-    localStorage.removeItem(SESSION_KEY)
-  } catch {}
+  await api('POST', '/auth/logout', undefined, { retryOn401: false })
 }
 
 /** The customer's orders, newest first. */
@@ -271,8 +275,6 @@ export async function subscribeToNewsletter(email: string): Promise<PaymentResul
 
 const KEY = 'laundryhub.demoOrders'
 const NEWSLETTER_KEY = 'laundryhub.demoNewsletter'
-const CUSTOMERS_KEY = 'laundryhub.demoCustomers'
-const SESSION_KEY = 'laundryhub.demoSession'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function demoAll(): Record<string, Order> {
@@ -281,18 +283,6 @@ function demoAll(): Record<string, Order> {
   } catch {
     return {}
   }
-}
-function demoCustomers(): Record<string, Customer> {
-  try {
-    return JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '{}')
-  } catch {
-    return {}
-  }
-}
-function demoSaveCustomers(all: Record<string, Customer>) {
-  try {
-    localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(all))
-  } catch {}
 }
 function demoSave(order: Order) {
   const all = demoAll()
