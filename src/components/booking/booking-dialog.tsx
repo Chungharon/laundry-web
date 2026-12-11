@@ -82,6 +82,7 @@ function BookingForm({ initialService, initialPhone }: { initialService: Service
   const [phone, setPhone] = React.useState(initialPhone)
   const [errors, setErrors] = React.useState<Errors>({})
   const [status, setStatus] = React.useState<"idle" | "sending" | "done">("idle")
+  const [orderCode, setOrderCode] = React.useState<string | null>(null)
 
   const service = getService(serviceId)
   const perKg = service.basis === "Per kg"
@@ -117,6 +118,7 @@ function BookingForm({ initialService, initialPhone }: { initialService: Service
       phone: normalised!,
     })
     if (result.ok) {
+      if (!result.prototype) setOrderCode(result.code)
       setStatus("done")
     } else {
       setStatus("idle")
@@ -143,6 +145,12 @@ function BookingForm({ initialService, initialPhone }: { initialService: Service
             </p>
           ) : (
             <p className="text-neutral-800">We count your items at pickup and confirm the price before we charge you.</p>
+          )}
+          {orderCode && (
+            <p className="text-neutral-800">
+              Your order number is <strong className="font-bold tracking-[0.08em] text-ink">{orderCode}</strong>.
+              Quote it if you call us.
+            </p>
           )}
         </DialogBody>
         <DialogFooter>

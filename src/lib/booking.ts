@@ -3,11 +3,12 @@ import type { ServiceId } from "@/lib/services"
 /*
  * Booking: slots, validation and submission.
  *
- * The site is a static export, so there is no API route. In production
- * submitBooking() posts to a Firebase Cloud Function, which also starts the
- * M-Pesa Daraja STK push (Daraja needs a public HTTPS callback). Until that
- * function exists, set no NEXT_PUBLIC_BOOKING_ENDPOINT and the dialog runs as
- * a prototype: nothing is sent.
+ * The site is a static export, so there is no API route. submitBooking()
+ * posts to the Django API (laundryRocket) on Cloud Run: in production
+ * NEXT_PUBLIC_BOOKING_ENDPOINT is "/api/bookings/", which Firebase Hosting
+ * rewrites to Cloud Run; locally it is "http://127.0.0.1:8000/api/bookings/".
+ * The server re-validates everything and works out the price itself. With no
+ * endpoint set, the dialog runs as a prototype: nothing is sent.
  */
 
 export type Booking = {
@@ -22,7 +23,15 @@ export type Booking = {
 }
 
 export type BookingResult =
-  | { ok: true; prototype: boolean }
+  | { ok: true; prototype: true }
+  | {
+      ok: true
+      prototype: false
+      /** Order code, e.g. "A8C68D9U": the customer's reference and tracking key. */
+      code: string
+      /** The server's estimate in KES (Wash & Fold), null for per-item services. */
+      estimateKes: number | null
+    }
   | { ok: false; message: string }
 
 const ENDPOINT = process.env.NEXT_PUBLIC_BOOKING_ENDPOINT
@@ -40,10 +49,16 @@ export async function submitBooking(booking: Booking): Promise<BookingResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(booking),
     })
-    if (!res.ok) {
-      return { ok: false, message: "We couldn't book your pickup. Try again in a minute." }
+    const body = await res.json().catch(() => null)
+    if (res.status === 429) {
+      return { ok: false, message: "Too many bookings from this connection. Try again later, or call us." }
     }
-    return { ok: true, prototype: false }
+    if (!res.ok || !body?.code) {
+      // 400s carry a sentence written for the customer, e.g. a slot that has just become too soon.
+      const message = typeof body?.message === "string" ? body.message : null
+      return { ok: false, message: message ?? "We couldn't book your pickup. Try again in a minute." }
+    }
+    return { ok: true, prototype: false, code: body.code, estimateKes: body.estimateKes ?? null }
   } catch {
     return { ok: false, message: "You seem to be offline. Check your connection and try again." }
   }

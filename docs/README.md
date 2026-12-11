@@ -34,7 +34,7 @@ Built to the design system's `flow.md`: a static export (`output: "export"`, wri
 
 - `src/app/page.tsx` puts the sections together, and they are server components (`src/components/landing/`). The client parts are the booking dialog (`src/components/booking/`), the mobile menu, the 3D hero and the GSAP scroll motion.
 - **3D hero** (`src/components/hero/`): the scene code is in `stack-scene.ts`, plain three.js with no framework. `public/hero/hero-stack.avif` is a still of its final frame and is what the browser paints first, so it is the LCP image. The live canvas mounts after idle and fades in over it, except under reduced motion, Save-Data or on low-end devices. After you change the scene, run `npm run render:hero` to regenerate the still (needs firefox, avifenc and python3).
-- **Booking**: `submitBooking()` in `src/lib/booking.ts` posts to `NEXT_PUBLIC_BOOKING_ENDPOINT` (the Cloud Function). While that variable isn't set, the dialog runs as a prototype, sends nothing and says so. `/#book` opens the dialog directly.
+- **Booking**: `submitBooking()` in `src/lib/booking.ts` posts to `NEXT_PUBLIC_BOOKING_ENDPOINT`, the Django API in `../laundryRocket` on Cloud Run. In production that's `/api/bookings/`, rewritten by Firebase Hosting; locally it's `http://127.0.0.1:8000/api/bookings/`. While that variable isn't set, the dialog runs as a prototype, sends nothing and says so. `/#book` opens the dialog directly.
 - Services and prices are in `src/lib/services.ts`. Bookable hours (`SLOT_HOURS`) are a placeholder until opening hours are decided.
 
 ## Learn More
